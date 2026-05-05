@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+    <rect width="800" height="1000" fill="#181818"/>
+    <rect x="36" y="36" width="728" height="928" rx="28" fill="#222222" stroke="#c7a46a" stroke-width="4"/>
+    <text x="400" y="180" text-anchor="middle" fill="#e2c28d" font-size="34" font-family="Arial">Fragancia Cautiva</text>
+    <rect x="250" y="250" width="300" height="360" rx="28" fill="#111111" stroke="#e2c28d" stroke-width="3"/>
+    <rect x="310" y="210" width="180" height="60" rx="18" fill="#c7a46a"/>
+    <text x="400" y="250" text-anchor="middle" fill="#111111" font-size="28" font-family="Arial" font-weight="bold">IMAGEN 9</text>
+    <text x="400" y="680" text-anchor="middle" fill="#f5f1e8" font-size="42" font-family="Arial" font-weight="bold">Parfums F01</text>
+    <text x="400" y="735" text-anchor="middle" fill="#b7ae9f" font-size="24" font-family="Arial">Inspirado en Paloma Picasso</text>
+    <text x="400" y="820" text-anchor="middle" fill="#e2c28d" font-size="30" font-family="Arial">Mujer · 35 ml / 100 ml</text>
+    </svg>

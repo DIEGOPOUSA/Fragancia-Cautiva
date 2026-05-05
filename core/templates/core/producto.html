@@ -1,0 +1,56 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}{{ producto.nombre }}{% endblock %}
+{% block main_class %}class="pt-5"{% endblock %}
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div class="product-hero">
+      <div class="row g-4 align-items-stretch">
+        <div class="col-12 col-lg-6">
+          <div class="visual h-100 p-4 d-flex align-items-center justify-content-center">
+            {% if producto.imagen %}<img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-fluid rounded-4 shadow">
+            {% else %}<i class="bi bi-droplet-half text-gold" style="font-size:5rem"></i>{% endif %}
+          </div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="copy h-100 d-flex flex-column">
+            <p class="text-gold text-uppercase small mb-2">{{ producto.categoria.nombre }} · {{ producto.marca|default:"Fragancia Cautiva" }}</p>
+            <h1 class="section-title mb-2">{{ producto.nombre }}</h1>
+            <p class="fs-5 text-gold mb-3">{{ producto.inspiracion|default:"" }}</p>
+            <p class="muted mb-4">{{ producto.descripcion|default:"Sin descripción." }}</p>
+            <div class="meta-list mb-4">
+              <div class="meta-item"><span class="small text-gold d-block mb-1">Formato</span>{{ producto.tamanos|default:"Consultar" }}</div>
+              <div class="meta-item"><span class="small text-gold d-block mb-1">Familia olfativa</span>{{ producto.familia_olfativa|default:"—" }}</div>
+              <div class="meta-item"><span class="small text-gold d-block mb-1">Stock</span>{{ producto.stock }} unidades</div>
+              <div class="meta-item"><span class="small text-gold d-block mb-1">Categoría</span>{{ producto.categoria.nombre }}</div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-auto">
+              <span class="price">${{ producto.precio|floatformat:0 }}</span>
+              {% if user.is_authenticated %}<a class="btn btn-brand" href="{% url 'core:carrito_agregar' producto.pk %}">Añadir al carrito</a>{% endif %}
+              <a class="btn btn-outline-brand" href="{% url 'core:catalogo' %}">Volver al catálogo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% if relacionados %}
+<section class="section-padding">
+  <div class="container">
+    <h2 class="section-title mb-4">Productos relacionados</h2>
+    <div class="row g-4">
+      {% for prod in relacionados %}
+      <div class="col-12 col-md-6 col-xl-3">
+        <article class="perfume-card">
+          <div class="image-wrap"><span class="badge-brand">{{ prod.categoria.nombre }}</span>{% if prod.imagen %}<img src="{{ prod.imagen.url }}" class="img-fluid rounded-4">{% else %}<div style="height:140px" class="d-flex align-items-center justify-content-center"><i class="bi bi-droplet-half text-gold" style="font-size:2.5rem"></i></div>{% endif %}</div>
+          <div class="card-body"><h5>{{ prod.nombre }}</h5><span class="price">${{ prod.precio|floatformat:0 }}</span> <a class="btn btn-sm btn-outline-brand ms-2" href="{% url 'core:producto' prod.pk %}">Ver</a></div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

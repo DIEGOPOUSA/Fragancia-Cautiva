@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-12 col-lg-3 col-xl-2 sidebar-admin p-4">
+      <div class="mb-4 pt-4">
+        <span class="tag mb-3">Administrador</span>
+        <h2 class="section-title" style="font-size:2.4rem">Panel</h2>
+      </div>
+      <nav class="nav flex-column gap-2">
+        <a class="nav-link {% block admin_nav_dashboard %}{% endblock %}" href="{% url 'core:admin_dashboard' %}">Dashboard</a>
+        <a class="nav-link {% block admin_nav_productos %}{% endblock %}" href="{% url 'core:admin_productos' %}">Productos</a>
+        <a class="nav-link {% block admin_nav_inventario %}{% endblock %}" href="{% url 'core:admin_inventario' %}">Inventario</a>
+        <a class="nav-link {% block admin_nav_pedidos %}{% endblock %}" href="{% url 'core:admin_pedidos' %}">Pedidos</a>
+        <a class="nav-link {% block admin_nav_usuarios %}{% endblock %}" href="{% url 'core:admin_usuarios' %}">Usuarios</a>
+      </nav>
+    </aside>
+    <section class="col-12 col-lg-9 col-xl-10 p-4 p-lg-5">
+      <div class="pt-4">{% block admin_content %}{% endblock %}</div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block main_class %}class="pt-5"{% endblock %}

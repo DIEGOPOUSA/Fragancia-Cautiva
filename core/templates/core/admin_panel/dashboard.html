@@ -1,0 +1,30 @@
+{% extends "core/admin_panel/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block admin_nav_dashboard %}active{% endblock %}
+{% block admin_content %}
+<h1 class="section-title mb-4">Dashboard administrativo</h1>
+<div class="row g-4 mb-4">
+  {% for m in metricas %}
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="dashboard-card p-4 h-100">
+      <p class="muted mb-1">{{ m.titulo }}</p>
+      <div class="section-title mb-1" style="font-size:2.2rem">{{ m.valor }}</div>
+      <small class="text-gold">{{ m.detalle }}</small>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-12 col-xl-5">
+    <div class="dashboard-card p-4">
+      <h4 class="mb-3">Accesos rápidos</h4>
+      <div class="d-flex flex-column gap-2">
+        <a href="{% url 'core:admin_producto_crear' %}" class="btn btn-brand">Agregar producto</a>
+        <a href="{% url 'core:admin_productos' %}" class="btn btn-outline-brand">Gestionar productos</a>
+        <a href="{% url 'core:admin_pedidos' %}" class="btn btn-outline-brand">Revisar pedidos</a>
+        <a href="{% url 'core:admin_usuarios' %}" class="btn btn-outline-brand">Administrar usuarios</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

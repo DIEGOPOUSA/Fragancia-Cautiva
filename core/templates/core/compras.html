@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% block title %}Mis compras{% endblock %}
+{% block nav_compras %}active{% endblock %}
+{% block main_class %}class="pt-5"{% endblock %}
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <h1 class="section-title mb-4">Mis compras</h1>
+    <p class="section-subtitle mb-4">Historial de pedidos reales desde la base de datos Oracle.</p>
+    {% for pedido in pedidos %}
+    <div class="dashboard-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div><strong class="text-gold">Pedido #{{ pedido.pk }}</strong> · {{ pedido.fecha|date:"d/m/Y H:i" }}</div>
+        <span class="badge {% if pedido.estado == 'pagado' %}bg-success{% elif pedido.estado == 'despachado' %}bg-primary{% elif pedido.estado == 'entregado' %}bg-info{% elif pedido.estado == 'cancelado' %}bg-danger{% else %}bg-secondary{% endif %}">{{ pedido.get_estado_display }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-2">
+          <thead><tr><th>Producto</th><th>Cant.</th><th>Precio unit.</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            {% for det in pedido.detalles.all %}
+            <tr><td>{{ det.producto.nombre }}</td><td>{{ det.cantidad }}</td><td>${{ det.precio_unitario|floatformat:0 }}</td><td>${{ det.subtotal|floatformat:0 }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="text-end"><strong class="text-gold">Total: ${{ pedido.total|floatformat:0 }}</strong></div>
+    </div>
+    {% empty %}
+    <div class="alert alert-soft">Aún no tienes compras. <a href="{% url 'core:catalogo' %}" class="text-gold">Explora el catálogo</a>.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

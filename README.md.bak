@@ -1,0 +1,168 @@
+# Fragancia Cautiva — Semana 7 (CORREGIDO)
+# API REST Propia + Consumo desde Frontend
+
+## ¿Qué se corrigió?
+
+Se eliminaron TODAS las referencias a TheMealDB, recetas, comidas y APIs
+externas. Ahora el frontend consume exclusivamente la API REST LOCAL del
+proyecto Django, que expone las tablas Categoría y Producto desde Oracle.
+
+---
+
+## Archivos incluidos
+
+```
+rest_api/                    ← App nueva de la API REST
+├── __init__.py
+├── apps.py
+├── admin.py
+├── models.py
+├── tests.py
+├── migrations/__init__.py
+├── serializers.py           ← Traduce Categoria y Producto a JSON
+├── views.py                 ← CRUD: GET, POST, PUT, DELETE
+├── viewsLogin.py            ← Genera token de autenticación
+└── urls.py                  ← Rutas: /api/login/, /api/lista_categorias/, etc.
+
+templates/consumo_api.html   ← Frontend que consume la API LOCAL con AJAX
+
+settings.py                  ← Reemplazar testdjango/settings.py
+testdjango_urls.py           ← Reemplazar testdjango/urls.py (renombrar)
+```
+
+---
+
+## PASO A PASO
+
+### 1. Instalar dependencias
+
+```bash
+pip install djangorestframework Pillow oracledb
+```
+
+### 2. Copiar archivos
+
+- Copiar carpeta `rest_api/` al lado de `core/` en tu proyecto
+- Copiar `templates/consumo_api.html` a `core/templates/core/consumo_api.html`
+- Reemplazar `testdjango/settings.py` con `settings.py` del ZIP
+- Renombrar `testdjango_urls.py` a `urls.py` y reemplazar `testdjango/urls.py`
+
+### 3. Agregar vista y ruta en core
+
+En `core/views.py`, agregar al final:
+
+```python
+def consumo_api(request):
+    return render(request, "core/consumo_api.html", {
+        "titulo": "Consumo de API",
+        "cart_count": _cart_count(request.user),
+    })
+```
+
+En `core/urls.py`, agregar dentro de urlpatterns:
+
+```python
+    path("consumo-api/", views.consumo_api, name="consumo_api"),
+```
+
+### 4. Ejecutar migraciones y levantar
+
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+---
+
+## GUÍA DE PRUEBAS CON POSTMAN
+
+### Prueba 1: Login → Obtener Token
+
+```
+Método:  POST
+URL:     http://127.0.0.1:8000/api/login/
+Headers: Content-Type: application/json
+Body:    {"username": "admin", "password": "tu_clave"}
+```
+
+Respuesta: un token como `"a3b2c1d4e5f6g7h8i9j0..."`
+
+### Prueba 2: GET sin token (debe dar error 401)
+
+```
+Método:  GET
+URL:     http://127.0.0.1:8000/api/lista_categorias/
+```
+
+Respuesta: `{"detail": "Authentication credentials were not provided."}`
+
+### Prueba 3: GET con token (categorías)
+
+```
+Método:  GET
+URL:     http://127.0.0.1:8000/api/lista_categorias/
+Headers: Authorization: Token a3b2c1d4e5f6...
+```
+
+Respuesta: JSON con las categorías de Fragancia Cautiva.
+
+### Prueba 4: POST → Crear categoría
+
+```
+Método:  POST
+URL:     http://127.0.0.1:8000/api/agregarC/
+Headers: Authorization: Token a3b2c1d4e5f6...
+         Content-Type: application/json
+Body:    {"nombre": "Unisex", "descripcion": "Fragancias sin género", "activa": true}
+```
+
+### Prueba 5: PUT → Modificar categoría
+
+```
+Método:  PUT
+URL:     http://127.0.0.1:8000/api/controlC/4
+Headers: Authorization: Token a3b2c1d4e5f6...
+         Content-Type: application/json
+Body:    {"nombre": "Unisex Premium", "descripcion": "Colección exclusiva", "activa": true}
+```
+
+### Prueba 6: DELETE → Eliminar categoría
+
+```
+Método:  DELETE
+URL:     http://127.0.0.1:8000/api/controlC/4
+Headers: Authorization: Token a3b2c1d4e5f6...
+```
+
+### Prueba 7: GET productos
+
+```
+Método:  GET
+URL:     http://127.0.0.1:8000/api/lista_productos/
+Headers: Authorization: Token a3b2c1d4e5f6...
+```
+
+### Prueba 8: Frontend → Consumo visual de la API local
+
+```
+1. Abre http://127.0.0.1:8000/consumo-api/
+2. Ingresa usuario y contraseña → clic "Obtener Token"
+3. Aparece el token en pantalla
+4. Clic "Cargar Categorías" → tabla se llena con datos de Oracle
+5. Clic "Cargar Productos" → tabla se llena con perfumes de Oracle
+6. Todo sin recargar la página (AJAX)
+```
+
+---
+
+## Checklist de la rúbrica
+
+| Criterio | Implementación |
+|----------|---------------|
+| API REST propia con DRF | rest_api/ completa con serializers + views |
+| Expone tabla Categorías | /api/lista_categorias/ con GET/POST |
+| CRUD completo | GET, POST, PUT, DELETE en categorías y productos |
+| Seguridad por Token | viewsLogin.py + @permission_classes((IsAuthenticated,)) |
+| Consumo desde frontend | consumo_api.html consume /api/ LOCAL con jQuery AJAX |
+| Sin recargar página | $.ajax() con renderizado dinámico en tablas |
+| Sin APIs externas de comida | Cero referencias a TheMealDB, meals, recipes o food |

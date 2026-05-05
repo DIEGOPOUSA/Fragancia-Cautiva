@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80">
+<rect width="320" height="80" rx="20" fill="#111111"/>
+<text x="20" y="50" fill="#f5f1e8" font-size="30" font-family="Georgia" letter-spacing="1">Fragancia</text>
+<text x="170" y="50" fill="#e2c28d" font-size="30" font-family="Georgia" font-style="italic">Cautiva</text>
+</svg>

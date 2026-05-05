@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#111111"/><stop offset="50%" stop-color="#8e5d52"/><stop offset="100%" stop-color="#181818"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#g)"/>
+<circle cx="1180" cy="230" r="220" fill="#c7a46a" fill-opacity="0.14"/>
+<circle cx="240" cy="680" r="170" fill="#c7a46a" fill-opacity="0.10"/>
+<text x="120" y="290" fill="#e2c28d" font-size="30" font-family="Arial">Perfumes · Dupes · Inspiraciones</text>
+<text x="120" y="390" fill="#f5f1e8" font-size="84" font-family="Georgia">FRAGANCIA</text>
+<text x="120" y="470" fill="#f5f1e8" font-size="84" font-family="Georgia" font-style="italic">CAUTIVA</text>
+<text x="120" y="560" fill="#b7ae9f" font-size="30" font-family="Arial">IMAGEN HERO</text>
+</svg>

@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block nav_login %}active{% endblock %}
+{% block main_class %}class="pt-5"{% endblock %}
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-10 col-lg-7 col-xl-5">
+        <div class="form-shell">
+          <div class="mb-4 text-center">
+            <span class="tag mb-3">Acceso por rol</span>
+            <h1 class="section-title mb-2">Iniciar sesión</h1>
+            <p class="muted mb-0">Ingresa con tu correo y contraseña.</p>
+          </div>
+          <form method="post" novalidate id="loginForm">
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            <div class="d-grid gap-3">
+              <button class="btn btn-brand" type="submit">Ingresar</button>
+              <a href="{% url 'core:recuperar' %}" class="btn btn-outline-brand">Recuperar contraseña</a>
+            </div>
+            <p class="text-center muted mt-3 mb-0">¿No tienes cuenta? <a href="{% url 'core:registro' %}" class="text-gold">Regístrate aquí</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

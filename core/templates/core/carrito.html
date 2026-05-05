@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block title %}Carrito{% endblock %}
+{% block nav_carrito_link %}active{% endblock %}
+{% block main_class %}class="pt-5"{% endblock %}
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-xl-8">
+        <div class="d-flex justify-content-between align-items-end gap-3 mb-4">
+          <div><h1 class="section-title">Carrito de compras</h1><p class="section-subtitle">Productos guardados en la base de datos Oracle.</p></div>
+          {% if items %}<a class="btn btn-outline-brand" href="{% url 'core:carrito_vaciar' %}">Vaciar carrito</a>{% endif %}
+        </div>
+        {% if items %}
+        {% for item in items %}
+        <div class="cart-item mb-3">
+          {% if item.producto.imagen %}<img src="{{ item.producto.imagen.url }}" alt="{{ item.producto.nombre }}">{% else %}<div class="d-flex align-items-center justify-content-center" style="width:90px;height:110px"><i class="bi bi-droplet-half text-gold" style="font-size:2rem"></i></div>{% endif %}
+          <div>
+            <h5 class="mb-1">{{ item.producto.nombre }}</h5>
+            <p class="muted small mb-2">{{ item.producto.inspiracion|default:"" }}</p>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <a class="btn btn-sm btn-outline-brand" href="{% url 'core:carrito_actualizar' item.pk 'restar' %}">−</a>
+              <span>{{ item.cantidad }}</span>
+              <a class="btn btn-sm btn-outline-brand" href="{% url 'core:carrito_actualizar' item.pk 'sumar' %}">+</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'core:carrito_actualizar' item.pk 'eliminar' %}">Eliminar</a>
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="price mb-2">${{ item.subtotal|floatformat:0 }}</div>
+            <small class="muted">${{ item.producto.precio|floatformat:0 }} c/u</small>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="alert alert-soft">Aún no has agregado productos. <a href="{% url 'core:catalogo' %}" class="text-gold">Explora el catálogo</a>.</div>
+        {% endif %}
+      </div>
+      <div class="col-12 col-xl-4">
+        <div class="dashboard-card p-4 sticky-summary">
+          <h4 class="mb-4">Resumen de compra</h4>
+          <div class="d-flex justify-content-between mb-3"><span class="muted">Subtotal</span><strong>${{ subtotal|floatformat:0 }}</strong></div>
+          <div class="d-flex justify-content-between mb-3"><span class="muted">Despacho</span><strong>${{ despacho|floatformat:0 }}</strong></div>
+          <hr style="border-color:rgba(199,164,106,.15)">
+          <div class="d-flex justify-content-between fs-5 mb-4"><span>Total</span><strong class="text-gold">${{ total|floatformat:0 }}</strong></div>
+          {% if items %}
+          <form method="post" action="{% url 'core:checkout' %}" novalidate id="checkoutForm">
+            {% csrf_token %}
+            <p class="small text-gold mb-3">Datos de despacho</p>
+            {% for field in checkout_form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-brand w-100 mb-3">Confirmar y pagar</button>
+          </form>
+          {% endif %}
+          <a href="{% url 'core:catalogo' %}" class="btn btn-outline-brand w-100">Seguir comprando</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "core/admin_panel/base_admin.html" %}
+{% block title %}Inventario{% endblock %}
+{% block admin_nav_inventario %}active{% endblock %}
+{% block admin_content %}
+<h1 class="section-title mb-4">Inventario</h1>
+<div class="table-shell">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Producto</th><th>Categoría</th><th>Marca</th><th>Stock</th><th>Estado</th><th>Precio</th></tr></thead>
+      <tbody>
+        {% for prod in productos %}
+        <tr>
+          <td>{{ prod.nombre }}</td>
+          <td>{{ prod.categoria.nombre }}</td>
+          <td>{{ prod.marca|default:"—" }}</td>
+          <td>{{ prod.stock }}</td>
+          <td>{% if prod.stock < 10 %}<span class="text-warning">Reposición sugerida</span>{% else %}<span class="text-success">Normal</span>{% endif %}</td>
+          <td>${{ prod.precio|floatformat:0 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center muted">Sin productos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

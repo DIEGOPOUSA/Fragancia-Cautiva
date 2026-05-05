@@ -1,0 +1,366 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}API REST – Consumo de Servicios{% endblock %}
+{% block main_class %}class="pt-5"{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-xl-10">
+
+        #  SECCIÓN 1: AUTENTICACIÓN (obtener token para API propia)    
+        # ══════════════════════════════════════════════════════════════ 
+        <div class="form-shell mb-4">
+          <div class="mb-4">
+            <span class="tag mb-3"><i class="bi bi-plug"></i> API REST del Proyecto</span>
+            <h1 class="section-title">Consumo de Servicios Web</h1>
+            <p class="muted">
+              Se consumen <strong class="text-gold"> APIs propias</strong> del proyecto +
+              2 APIs externas públicas.
+            </p>
+          </div>
+
+          #Login para obtener Token 
+          <div class="banner-thin mb-4">
+            <strong class="text-gold"> Autenticación con Token</strong>
+            <p class="muted small mb-3">Ingresa credenciales de un usuario registrado para obtener el token de acceso a las APIs propias.</p>
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-4">
+                <label class="form-label">Usuario</label>
+                <input type="text" class="form-control" id="api-username" placeholder="admin">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="api-password" placeholder="••••••••">
+              </div>
+              <div class="col-12 col-md-4">
+                <button id="btn-login" class="btn btn-brand w-100">
+                  <i class="bi bi-key me-2"></i>Obtener Token
+                </button>
+              </div>
+            </div>
+            <div id="token-result" class="mt-3 d-none">
+              <small class="text-gold">Token obtenido:</small>
+              <code id="token-display" class="d-block mt-1" style="word-break:break-all; color:var(--gold-soft);"></code>
+            </div>
+            <div id="login-error" class="mt-3 d-none text-danger small"></div>
+          </div>
+
+          <!-- ------Botones para las 4 consultas ----------->
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <button id="btn-categorias" class="btn btn-brand" disabled>
+              <i class="bi bi-grid me-2"></i>API Propia: Categorías
+            </button>
+            <button id="btn-productos" class="btn btn-brand" disabled>
+              <i class="bi bi-droplet-half me-2"></i>API Propia: Productos
+            </button>
+            <button id="btn-divisas" class="btn btn-outline-brand">
+              <i class="bi bi-currency-exchange me-2"></i>API Externa: Divisas
+            </button>
+            <button id="btn-paises" class="btn btn-outline-brand">
+              <i class="bi bi-globe-americas me-2"></i>API Externa: Países
+            </button>
+          </div>
+
+          <div id="loading" class="alert alert-soft d-none">
+            <i class="bi bi-hourglass-split me-2"></i>Consultando servicio web...
+          </div>
+        </div>
+
+        
+        # SECCIÓN 2: API PROPIA 1 — CATEGORÍAS                       
+        #══════════════════════════════════════════════════════════════ 
+        <div id="seccion-categorias" class="d-none mb-4">
+          <div class="table-shell">
+            <h4 class="p-3 mb-0"><i class="bi bi-hdd-rack me-2 text-gold"></i>API Propia 1 — Categorías <code class="small">/api/lista_categorias/</code></h4>
+            <p class="px-3 muted small">Datos obtenidos desde la base de datos Oracle vía API REST propia con autenticación Token.</p>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Activa</th></tr></thead>
+                <tbody id="cuerpo-categorias"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+       
+        # SECCIÓN 3: API PROPIA 2 — PRODUCTOS                        
+       # ══════════════════════════════════════════════════════════════ 
+        <div id="seccion-productos" class="d-none mb-4">
+          <div class="table-shell">
+            <h4 class="p-3 mb-0"><i class="bi bi-hdd-rack me-2 text-gold"></i>API Propia 2 — Productos <code class="small">/api/lista_productos/</code></h4>
+            <p class="px-3 muted small">Catálogo de perfumes expuesto como servicio REST protegido con Token.</p>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Inspiración</th><th>Marca</th><th>Precio CLP</th><th>Stock</th></tr></thead>
+                <tbody id="cuerpo-productos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        # SECCIÓN 4: API EXTERNA 1 — TIPOS DE CAMBIO (ExchangeRate)  
+        #══════════════════════════════════════════════════════════════ 
+        <div id="seccion-divisas" class="d-none mb-4">
+          <div class="table-shell">
+            <h4 class="p-3 mb-0"><i class="bi bi-globe me-2 text-gold"></i>API Externa 1 — Tipos de Cambio</h4>
+            <p class="px-3 muted small">Datos obtenidos desde <code>https://open.er-api.com/v6/latest/CLP</code> — Tasas de cambio del Peso Chileno para convertir precios de perfumes a moneda internacional.</p>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead><tr><th>Moneda</th><th>Código</th><th>Tasa (1 CLP =)</th><th>Equivalencia ($10.000 CLP)</th></tr></thead>
+                <tbody id="cuerpo-divisas"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+       
+        #  SECCIÓN 5: API EXTERNA 2 — PAÍSES (REST Countries)         
+        # ══════════════════════════════════════════════════════════════ 
+        <div id="seccion-paises" class="d-none mb-4">
+          <div class="table-shell">
+            <h4 class="p-3 mb-0"><i class="bi bi-globe-americas me-2 text-gold"></i>API Externa 2 — Países de Sudamérica</h4>
+            <p class="px-3 muted small">Datos obtenidos desde <code>https://restcountries.com/v3.1/region/south%20america</code> — Países disponibles para despacho internacional de perfumes.</p>
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead><tr><th>Bandera</th><th>País</th><th>Capital</th><th>Población</th><th>Moneda</th></tr></thead>
+                <tbody id="cuerpo-paises"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+//#################################### jQuery completa ##########################
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+
+
+$(document).ready(function() {
+
+    var tokenAPI = "";
+
+    // ═══════════════════════════════════════════════════════════════
+    //                LOGIN — Obtener token de la API propia
+    // ═══════════════════════════════════════════════════════════════
+    $("#btn-login").click(function() {
+        var username = $("#api-username").val().trim();
+        var password = $("#api-password").val().trim();
+
+        if (!username || !password) {
+            $("#login-error").removeClass("d-none").text("Debes ingresar usuario y contraseña.");
+            return;
+        }
+
+        $("#login-error").addClass("d-none");
+        $("#token-result").addClass("d-none");
+
+        $.ajax({
+            url: "/api/login/",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({ "username": username, "password": password }),
+            success: function(response) {
+                if (response === "Credenciales inválidas" ||
+                    response === "Debes enviar usuario y contraseña") {
+                    $("#login-error").removeClass("d-none").text(response);
+                    return;
+                }
+                tokenAPI = response;
+                $("#token-display").text(tokenAPI);
+                $("#token-result").removeClass("d-none");
+                $("#btn-categorias").prop("disabled", false);
+                $("#btn-productos").prop("disabled", false);
+            },
+            error: function(xhr, statusText) {
+                $("#login-error").removeClass("d-none").text("Error de conexión: " + statusText);
+            }
+        });
+    });
+
+
+    // ═══════════════════════════════════════════════════════════════
+    //  API PROPIA 1 — CATEGORÍAS 
+    // ═══════════════════════════════════════════════════════════════
+    $("#btn-categorias").click(function() {
+        $("#loading").removeClass("d-none");
+        $("#cuerpo-categorias").empty();
+
+        $.ajax({
+            url: "/api/lista_categorias/",
+            type: "GET",
+            headers: { "Authorization": "Token " + tokenAPI },
+            success: function(categorias) {
+                $.each(categorias, function(index, cat) {
+                    var fila = '<tr>' +
+                        '<td>' + cat.id + '</td>' +
+                        '<td><strong class="text-gold">' + cat.nombre + '</strong></td>' +
+                        '<td class="muted small">' + (cat.descripcion || '—') + '</td>' +
+                        '<td>' + (cat.activa
+                            ? '<span class="badge bg-success">Sí</span>'
+                            : '<span class="badge bg-danger">No</span>') + '</td>' +
+                        '</tr>';
+                    $("#cuerpo-categorias").append(fila);
+                });
+                $("#loading").addClass("d-none");
+                $("#seccion-categorias").removeClass("d-none");
+            },
+            error: function(xhr, statusText) {
+                $("#loading").addClass("d-none");
+                $("#cuerpo-categorias").html('<tr><td colspan="4" class="text-center text-danger">Error: ' + xhr.status + ' ' + statusText + '</td></tr>');
+                $("#seccion-categorias").removeClass("d-none");
+            }
+        });
+    });
+
+
+    // ═══════════════════════════════════════════════════════════════
+    //  API PROPIA 2 — PRODUCTOS 
+    // ═══════════════════════════════════════════════════════════════
+    $("#btn-productos").click(function() {
+        $("#loading").removeClass("d-none");
+        $("#cuerpo-productos").empty();
+
+        $.ajax({
+            url: "/api/lista_productos/",
+            type: "GET",
+            headers: { "Authorization": "Token " + tokenAPI },
+            success: function(productos) {
+                $.each(productos, function(index, prod) {
+                    var precio = prod.precio ? prod.precio.toLocaleString('es-CL') : '0';
+                    var fila = '<tr>' +
+                        '<td>' + prod.id + '</td>' +
+                        '<td><strong>' + prod.nombre + '</strong></td>' +
+                        '<td class="muted small">' + (prod.inspiracion || '—') + '</td>' +
+                        '<td>' + (prod.marca || '—') + '</td>' +
+                        '<td class="text-gold">$' + precio + '</td>' +
+                        '<td>' + prod.stock + '</td>' +
+                        '</tr>';
+                    $("#cuerpo-productos").append(fila);
+                });
+                $("#loading").addClass("d-none");
+                $("#seccion-productos").removeClass("d-none");
+            },
+            error: function(xhr, statusText) {
+                $("#loading").addClass("d-none");
+                $("#cuerpo-productos").html('<tr><td colspan="6" class="text-center text-danger">Error: ' + xhr.status + ' ' + statusText + '</td></tr>');
+                $("#seccion-productos").removeClass("d-none");
+            }
+        });
+    });
+
+
+    // ═══════════════════════════════════════════════════════════════
+    //  API EXTERNA 1 — TIPOS DE CAMBIO 
+    //  URL: https://open.er-api.com/v6/latest/CLP
+    //  Uso: Convertir precios de perfumes (CLP) a otras monedas
+    // ═══════════════════════════════════════════════════════════════
+    $("#btn-divisas").click(function() {
+        $("#loading").removeClass("d-none");
+        $("#cuerpo-divisas").empty();
+
+        $.ajax({
+            url: "https://open.er-api.com/v6/latest/CLP",
+            type: "GET",
+            success: function(data) {
+                // Monedas relevantes para una tienda de perfumes internacional
+                var monedas = {
+                    'USD': 'Dólar estadounidense',
+                    'EUR': 'Euro',
+                    'GBP': 'Libra esterlina',
+                    'BRL': 'Real brasileño',
+                    'ARS': 'Peso argentino',
+                    'PEN': 'Sol peruano',
+                    'COP': 'Peso colombiano',
+                    'MXN': 'Peso mexicano'
+                };
+
+                $.each(monedas, function(codigo, nombre) {
+                    var tasa = data.rates[codigo];
+                    if (tasa) {
+                        var equivalencia = (10000 * tasa).toFixed(2);
+                        var fila = '<tr>' +
+                            '<td>' + nombre + '</td>' +
+                            '<td><strong class="text-gold">' + codigo + '</strong></td>' +
+                            '<td>' + tasa.toFixed(6) + '</td>' +
+                            '<td class="text-gold">' + equivalencia + ' ' + codigo + '</td>' +
+                            '</tr>';
+                        $("#cuerpo-divisas").append(fila);
+                    }
+                });
+
+                $("#loading").addClass("d-none");
+                $("#seccion-divisas").removeClass("d-none");
+            },
+            error: function(xhr, statusText) {
+                $("#loading").addClass("d-none");
+                $("#cuerpo-divisas").html('<tr><td colspan="4" class="text-center text-danger">Error al consultar ExchangeRate API: ' + statusText + '</td></tr>');
+                $("#seccion-divisas").removeClass("d-none");
+            }
+        });
+    });
+
+
+    // ═══════════════════════════════════════════════════════════════
+    //  API EXTERNA 2 — PAISES DE SUDAMERICA 
+    //  URL: https://restcountries.com/v3.1/region/south%20america
+    //  Uso: Mostrar países disponibles para despacho internacional
+    // ═══════════════════════════════════════════════════════════════
+    $("#btn-paises").click(function() {
+        $("#loading").removeClass("d-none");
+        $("#cuerpo-paises").empty();
+
+        $.ajax({
+            url: "https://restcountries.com/v3.1/region/south%20america",
+            type: "GET",
+            success: function(paises) {
+                // Ordenar alfabéticamente por nombre en español
+                paises.sort(function(a, b) {
+                    var nameA = (a.translations && a.translations.spa) ? a.translations.spa.common : a.name.common;
+                    var nameB = (b.translations && b.translations.spa) ? b.translations.spa.common : b.name.common;
+                    return nameA.localeCompare(nameB);
+                });
+
+                $.each(paises, function(index, pais) {
+                    var nombre = (pais.translations && pais.translations.spa) ? pais.translations.spa.common : pais.name.common;
+                    var capital = pais.capital ? pais.capital[0] : '—';
+                    var poblacion = pais.population ? pais.population.toLocaleString('es-CL') : '—';
+                    var monedas = '';
+                    if (pais.currencies) {
+                        var keys = Object.keys(pais.currencies);
+                        monedas = keys.map(function(k) { return pais.currencies[k].name + ' (' + k + ')'; }).join(', ');
+                    }
+
+                    var fila = '<tr>' +
+                        '<td><img src="' + pais.flags.svg + '" alt="' + nombre + '" style="width:40px; border-radius:4px; border:1px solid rgba(199,164,106,.2)"></td>' +
+                        '<td><strong>' + nombre + '</strong></td>' +
+                        '<td>' + capital + '</td>' +
+                        '<td class="muted small">' + poblacion + '</td>' +
+                        '<td class="small">' + monedas + '</td>' +
+                        '</tr>';
+                    $("#cuerpo-paises").append(fila);
+                });
+
+                $("#loading").addClass("d-none");
+                $("#seccion-paises").removeClass("d-none");
+            },
+            error: function(xhr, statusText) {
+                $("#loading").addClass("d-none");
+                $("#cuerpo-paises").html('<tr><td colspan="5" class="text-center text-danger">Error al consultar REST Countries: ' + statusText + '</td></tr>');
+                $("#seccion-paises").removeClass("d-none");
+            }
+        });
+    });
+
+});
+</script>
+{% endblock %}
